@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subastas Unitrópico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="martillo" viewBox="0 0 32 32">
+    <rect x="3" y="25" width="15" height="4" rx="2" fill="currentColor"/>
+    <g transform="rotate(-40 20 12)">
+      <rect x="11" y="4" width="18" height="10" rx="2.5" fill="currentColor"/>
+      <rect x="18.5" y="14" width="3" height="15" rx="1.5" fill="currentColor" opacity=".55"/>
+    </g>
+  </symbol>
+  <symbol id="i-comprador" viewBox="0 0 32 32">
+    <circle cx="16" cy="11" r="8" fill="currentColor"/>
+    <rect x="14.5" y="18" width="3" height="11" rx="1.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-vendedor" viewBox="0 0 32 32">
+    <path d="M3 4h13l13 13-12 12L4 16z" fill="currentColor"/>
+    <circle cx="10" cy="10" r="2.5" fill="var(--panel)"/>
+  </symbol>
+  <symbol id="i-visitante" viewBox="0 0 32 32">
+    <path d="M1.5 16S7 6.5 16 6.5 30.5 16 30.5 16 25 25.5 16 25.5 1.5 16 1.5 16z" fill="currentColor"/>
+    <circle cx="16" cy="16" r="4.5" fill="var(--panel)"/>
+  </symbol>
+</svg>
+
+<!-- Pantalla 1: elegir cómo entrar -->
+<section id="inicio">
+  <div class="portada">
+    <div class="portada-in">
+      <svg class="logo" aria-hidden="true"><use href="#martillo"/></svg>
+      <h1>Subastas Unitrópico</h1>
+      <p>Puja por videojuegos en vivo o pon a la venta los tuyos.</p>
+      <span class="regla" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="modos">
+    <h2>¿Cómo quieres entrar?</h2>
+    <div class="modos-grid">
+      <article class="modo">
+        <span class="modo-icono"><svg aria-hidden="true"><use href="#i-comprador"/></svg></span>
+        <h3>Comprador</h3>
+        <p>Participa en las subastas, puja en vivo y chatea con los demás. Necesitas una cuenta.</p>
+        <button class="btn" data-modo="comprador">Entrar como comprador</button>
+      </article>
+      <article class="modo">
+        <span class="modo-icono"><svg aria-hidden="true"><use href="#i-vendedor"/></svg></span>
+        <h3>Vendedor</h3>
+        <p>Subasta juegos del catálogo u objetos tuyos y controla tus salas. Necesitas una cuenta.</p>
+        <button class="btn" data-modo="vendedor">Entrar como vendedor</button>
+      </article>
+      <article class="modo">
+        <span class="modo-icono"><svg aria-hidden="true"><use href="#i-visitante"/></svg></span>
+        <h3>Visitante</h3>
+        <p>Mira las subastas y el catálogo sin cuenta. No puedes pujar ni escribir en el chat.</p>
+        <button class="btn secundario" data-modo="visitante">Entrar como visitante</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Pantalla 2: cuenta (comprador o vendedor) -->
+<section id="auth" hidden>
+  <div class="auth-caja">
+    <button id="auth-volver" class="enlace" type="button">Cambiar la forma de entrar</button>
+    <h1 id="auth-titulo">Entrar como comprador</h1>
+    <div class="pestanas" role="tablist">
+      <button role="tab" id="tab-login" aria-selected="true" aria-controls="form-login">Iniciar sesión</button>
+      <button role="tab" id="tab-registro" aria-selected="false" aria-controls="form-registro">Crear cuenta</button>
+    </div>
+
+    <form id="form-login" role="tabpanel" aria-labelledby="tab-login">
+      <label for="l-usuario">Usuario o correo</label>
+      <input id="l-usuario" autocomplete="username" required>
+      <label for="l-clave">Contraseña</label>
+      <input id="l-clave" type="password" autocomplete="current-password" required>
+      <button class="btn grande" type="submit">Iniciar sesión</button>
+    </form>
+
+    <form id="form-registro" role="tabpanel" aria-labelledby="tab-registro" hidden>
+      <label for="r-usuario">Nombre de usuario</label>
+      <input id="r-usuario" maxlength="20" autocomplete="username" required>
+      <label for="r-correo">Correo</label>
+      <input id="r-correo" type="email" maxlength="120" autocomplete="email" required>
+      <label for="r-clave">Contraseña (mínimo 6 caracteres)</label>
+      <input id="r-clave" type="password" minlength="6" maxlength="100" autocomplete="new-password" required>
+      <label for="r-clave2">Repite la contraseña</label>
+      <input id="r-clave2" type="password" minlength="6" maxlength="100" autocomplete="new-password" required>
+      <button class="btn grande" type="submit">Crear cuenta y entrar</button>
+    </form>
+
+    <p id="auth-error" class="error" role="alert"></p>
+    <div class="separador"><span>o</span></div>
+    <div id="google-btn" class="google"></div>
+    <p id="google-nota" class="ayuda pequeno" hidden></p>
+  </div>
+</section>
+
+<!-- Aplicación -->
+<div id="app" hidden>
+  <header>
+    <strong class="marca"><svg class="logo" aria-hidden="true"><use href="#martillo"/></svg>Subastas Unitrópico</strong>
+    <nav aria-label="Secciones">
+      <button data-vista="salas" class="activa">Salas abiertas</button>
+      <button data-vista="catalogo">Catálogo</button>
+      <button data-vista="propia">Subastar algo propio</button>
+      <button data-vista="inventario">Inventario vendido</button>
+    </nav>
+    <span class="usuario">
+      <span id="avatar-yo"></span>
+      <span class="quien"><span id="yo"></span><small id="rol-yo" class="rol-chip"></small></span>
+      <small id="conexion" class="ok">Conectado</small>
+      <button id="btn-salir-sesion" class="btn secundario chico" type="button">Salir</button>
+    </span>
+  </header>
+
+  <main>
+    <!-- Salas -->
+    <section id="v-salas">
+      <h2>Salas abiertas</h2>
+      <p class="ayuda" id="ayuda-salas"></p>
+      <div id="lista-salas" class="grilla"></div>
+    </section>
+
+    <!-- Catálogo -->
+    <section id="v-catalogo" hidden>
+      <h2>Catálogo de videojuegos</h2>
+      <p class="ayuda" id="ayuda-catalogo"></p>
+      <p class="aviso" id="aviso" role="status" hidden></p>
+      <div class="filtros">
+        <input id="buscar" type="search" placeholder="Buscar un juego" aria-label="Buscar un juego">
+      </div>
+      <div id="generos" class="generos" role="group" aria-label="Filtrar por género"></div>
+      <div id="lista-catalogo" class="grilla"></div>
+      <div class="centro"><button id="mas" class="btn secundario" type="button" hidden>Cargar más juegos</button></div>
+    </section>
+
+    <!-- Subasta propia (solo vendedores) -->
+    <section id="v-propia" hidden>
+      <h2>Subastar algo propio</h2>
+      <p class="ayuda">Para objetos que no están en el catálogo. Si se vende, se suma al inventario vendido.</p>
+      <form id="form-propia" class="formulario">
+        <label for="p-item">Objeto</label>
+        <input id="p-item" name="item" maxlength="60" required>
+        <label for="p-desc">Descripción</label>
+        <textarea id="p-desc" name="desc" rows="3" maxlength="300"></textarea>
+        <label for="p-img">Enlace de una imagen (opcional)</label>
+        <input id="p-img" name="imagen" type="url" placeholder="https://">
+        <div class="dos">
+          <div><label for="p-precio">Precio inicial</label>
+            <input id="p-precio" name="precio" type="number" min="0" step="0.01" value="10" required></div>
+          <div><label for="p-dur">Duración</label>
+            <select id="p-dur" name="segundos" class="dur"></select></div>
+        </div>
+        <button class="btn grande" type="submit">Crear subasta</button>
+      </form>
+    </section>
+
+    <!-- Inventario vendido -->
+    <section id="v-inventario" hidden>
+      <h2>Inventario vendido</h2>
+      <p class="ayuda" id="inv-total"></p>
+      <label id="solo-mio-caja" class="interruptor" hidden>
+        <input type="checkbox" id="solo-mio"><span id="solo-mio-texto"></span>
+      </label>
+      <p id="inv-vacio" class="vacio">Todavía no se ha vendido nada. Cuando una subasta termine con ganador, aparecerá aquí.</p>
+      <div class="tabla-ancha">
+        <table id="tabla-inv" hidden>
+          <thead><tr><th>Objeto</th><th>Origen</th><th>Vendedor</th><th>Comprador</th><th class="num">Precio final</th><th>Fecha</th></tr></thead>
+          <tbody id="inv-cuerpo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sala -->
+    <section id="v-sala" hidden>
+      <div class="sala-layout">
+        <div class="sala-principal">
+          <div class="sala-cabecera">
+            <div id="s-img" class="foto"></div>
+            <div>
+              <h2 id="s-titulo"></h2>
+              <p id="s-vendedor" class="ayuda"></p>
+              <div id="s-ficha" class="chips"></div>
+              <p id="s-desc"></p>
+              <p id="s-rol" class="rol"></p>
+            </div>
+          </div>
+
+          <div class="marcador" aria-live="polite">
+            <div id="s-precio" class="precio-grande"></div>
+            <div id="s-lider" class="lider"></div>
+            <div class="barra" aria-hidden="true"><div id="s-barra"></div></div>
+            <div id="s-tiempo" class="reloj"></div>
+          </div>
+
+          <form id="form-puja" class="fila">
+            <input id="puja-monto" type="number" step="0.01" min="0" aria-label="Monto de tu puja" disabled>
+            <button id="btn-pujar" class="btn" type="submit" disabled>Pujar</button>
+          </form>
+          <div id="chips-puja" class="chips subir">
+            <button type="button" class="chip boton" data-inc="1" disabled>+ $1</button>
+            <button type="button" class="chip boton" data-inc="5" disabled>+ $5</button>
+            <button type="button" class="chip boton" data-inc="10" disabled>+ $10</button>
+            <button type="button" class="chip boton" data-inc="50" disabled>+ $50</button>
+          </div>
+
+          <div class="fila acciones">
+            <button id="btn-iniciar" class="btn" type="button" hidden>Iniciar subasta</button>
+            <button id="btn-salir" class="btn secundario" type="button">Salir de la sala</button>
+          </div>
+          <div id="ctrl-vendedor" class="fila acciones" hidden>
+            <button id="btn-detener" class="btn peligro" type="button">Detener subasta</button>
+            <button id="btn-cancelar" class="btn peligro" type="button">Cancelar sala</button>
+          </div>
+
+          <h3>Pujas</h3>
+          <ul id="s-pujas" class="pujas"></ul>
+          <h3>En la sala</h3>
+          <div id="s-asist" class="chips"></div>
+        </div>
+
+        <aside class="chat-panel">
+          <h3>Chat de la sala</h3>
+          <div id="chat" class="chat" aria-live="polite"></div>
+          <form id="form-chat" class="fila">
+            <input id="chat-texto" maxlength="300" autocomplete="off" aria-label="Mensaje" placeholder="Escribe un mensaje">
+            <button class="btn" type="submit">Enviar</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>Datos e imágenes del catálogo de videojuegos: <a href="https://rawg.io" target="_blank" rel="noopener">RAWG Video Games Database</a>.</footer>
+</div>
+
+<!-- Subastar un juego del catálogo -->
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form" class="formulario">
+    <h2 id="dlg-titulo"></h2>
+    <p class="ayuda">RAWG no incluye precios, así que tú decides con cuánto empieza.</p>
+    <div class="dos">
+      <div><label for="dlg-precio">Precio inicial</label>
+        <input id="dlg-precio" type="number" min="0" step="0.01" required></div>
+      <div><label for="dlg-dur">Duración</label>
+        <select id="dlg-dur" class="dur"></select></div>
+    </div>
+    <div class="fila acciones">
+      <button class="btn" value="ok">Crear sala</button>
+      <button class="btn secundario" value="cancel" formnovalidate>Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
